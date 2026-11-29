@@ -1,0 +1,17 @@
+#!/bin/sh
+# Portable launcher for Hack Club AI Studio on Linux.
+HERE="$(cd "$(dirname "$0")" && pwd)"
+EXEC="$HERE/hackclub-ai-studio"
+
+if [ ! -x "$EXEC" ]; then
+  chmod +x "$EXEC" 2>/dev/null || true
+fi
+
+# Chromium's setuid sandbox only works when chrome-sandbox is root-owned and
+# has the setuid bit. In a user-extracted tarball that is usually not the case,
+# so fall back to --no-sandbox to keep the app launching for everyone.
+if [ -u "$HERE/chrome-sandbox" ] && [ "$(stat -c %u "$HERE/chrome-sandbox" 2>/dev/null)" = "0" ]; then
+  exec "$EXEC" "$@"
+else
+  exec "$EXEC" --no-sandbox "$@"
+fi

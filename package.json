@@ -1,0 +1,129 @@
+{
+  "name": "hackclub-ai-studio",
+  "version": "1.0.0",
+  "description": "Desktop AI Studio for Hack Club AI (ai.hackclub.com) on Windows",
+  "main": "dist-electron/main.js",
+  "author": "Hack Club AI Studio",
+  "license": "MIT",
+  "scripts": {
+    "dev:vite": "vite",
+    "dev:electron": "tsc -p tsconfig.node.json && wait-on http://localhost:5173 && electron .",
+    "dev": "concurrently -k \"npm run dev:vite\" \"npm run dev:electron\"",
+    "build": "tsc && tsc -p tsconfig.node.json && vite build",
+    "preview": "vite preview",
+    "build:win": "npm run build && electron-builder --win",
+    "build:win:dir": "npm run build && electron-builder --win --dir",
+    "build:linux": "npm run build && electron-builder --linux --dir && node scripts/package-linux.mjs",
+    "build:linux:dir": "npm run build && electron-builder --linux --dir",
+    "build:linux:appimage": "npm run build && electron-builder --linux AppImage",
+    "build:mac": "npm run build && electron-builder --mac",
+    "build:mac:dir": "npm run build && electron-builder --mac --dir"
+  },
+  "build": {
+    "appId": "com.hackclub.ai.studio",
+    "productName": "Hack Club AI Studio",
+    "icon": "build/icon.png",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "dist-electron/**/*",
+      "electron/preload.cjs",
+      "package.json"
+    ],
+    "win": {
+      "signAndEditExecutable": false,
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "tar.gz",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "category": "Utility",
+      "synopsis": "Desktop AI client for Hack Club AI",
+      "description": "A sleek native-feeling desktop client for Hack Club AI with streaming chat, 500+ models, image generation, vision, PDF, web search and OCR.",
+      "maintainer": "Hack Club AI Studio <noreply@hackclub.ai>"
+    },
+    "appImage": {
+      "artifactName": "Hack-Club-AI-Studio-${version}-${arch}.AppImage"
+    },
+    "mac": {
+      "category": "public.app-category.productivity",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "artifactName": "Hack-Club-AI-Studio-${version}-${arch}.${ext}"
+    },
+    "dmg": {
+      "title": "Hack Club AI Studio ${version}"
+    }
+  },
+  "dependencies": {
+    "highlight.js": "^11.11.1",
+    "katex": "^0.16.21",
+    "lucide-react": "^0.475.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-markdown": "^10.1.0",
+    "rehype-highlight": "^7.0.2",
+    "rehype-katex": "^7.0.1",
+    "remark-gfm": "^4.0.1",
+    "remark-math": "^6.0.0",
+    "zustand": "^5.0.3"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.0.9",
+    "@types/react": "^19.0.10",
+    "@types/react-dom": "^19.0.4",
+    "@vitejs/plugin-react": "^4.3.4",
+    "concurrently": "^9.1.2",
+    "electron": "^35.0.0",
+    "electron-builder": "^25.1.8",
+    "tailwindcss": "^4.0.9",
+    "typescript": "^5.7.3",
+    "vite": "^6.2.0",
+    "wait-on": "^8.0.3"
+  }
+}

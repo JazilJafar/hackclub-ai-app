@@ -1,0 +1,352 @@
+@import "tailwindcss";
+@import "katex/dist/katex.min.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ── Claude-inspired theme ───────────────────────────────────────
+   Warm "paper" surfaces, ink text, terracotta accent, serif prose.
+   Light is the default; the .dark class switches to warm charcoal.
+   ──────────────────────────────────────────────────────────────── */
+:root {
+  color-scheme: light;
+
+  --font-sans: "Styrene B", "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-serif: "Tiempos Text", "Copernicus", "Iowan Old Style", Georgia, "Times New Roman", serif;
+  --font-mono: "SFMono-Regular", "JetBrains Mono", "Cascadia Code", Consolas, "Liberation Mono", monospace;
+
+  /* Semantic app colors (Claude light) */
+  --app-bg: #f5f2ea;
+  --app-surface: #fbfaf6;
+  --app-surface-strong: #ffffff;
+  --app-surface-translucent: rgba(251, 250, 246, 0.66);
+  --app-border: #e4dfd3;
+  --app-topbar: rgba(245, 242, 234, 0.86);
+  --app-text: #1f1e1d;
+  --app-muted: #6f6a5f;
+  --app-muted-dim: #9a9488;
+  --app-accent: #c96442;
+  --app-accent-hover: #b4523a;
+  --app-on-accent: #fff8f2;
+  --app-user-bubble: #ece7da;
+  --app-user-bubble-border: #e1dbcc;
+  --app-accent-soft-07: rgba(201, 100, 66, 0.07);
+  --app-accent-soft-10: rgba(201, 100, 66, 0.1);
+  --app-accent-soft-12: rgba(201, 100, 66, 0.12);
+  --app-accent-soft-15: rgba(201, 100, 66, 0.15);
+  --app-accent-soft-25: rgba(201, 100, 66, 0.25);
+  --app-accent-40: rgba(201, 100, 66, 0.42);
+  --app-warn-bg: rgba(180, 83, 9, 0.1);
+  --app-warn-text: #b45309;
+  --app-code-bg: #1f1e1d;
+  --app-code-text: #f1ede4;
+  --app-code-border: #33312e;
+
+  /* Tailwind palette remap → warm neutrals and terracotta accents */
+  --color-zinc-50: #fbfaf6;
+  --color-zinc-100: #f4f1e8;
+  --color-zinc-200: #e8e3d7;
+  --color-zinc-300: #d7d1c3;
+  --color-zinc-400: #a9a396;
+  --color-zinc-500: #857f72;
+  --color-zinc-600: #6b665a;
+  --color-zinc-700: #4b473f;
+  --color-zinc-800: #35322c;
+  --color-zinc-900: #262420;
+  --color-zinc-950: #1b1a17;
+
+  --color-slate-100: #1f1e1d;
+  --color-slate-500: #6f6a5f;
+  --color-slate-700: #4b473f;
+  --color-slate-800: #35322c;
+  --color-slate-900: #262420;
+  --color-slate-950: #1b1a17;
+
+  --color-cyan-400: #b4523a;
+  --color-cyan-500: #c96442;
+  --color-sky-400: #b4523a;
+  --color-sky-500: #b4523a;
+  --color-sky-600: #9c4430;
+  --color-rose-400: #b4523a;
+  --color-rose-500: #a9472f;
+  --color-rose-600: #8f3a26;
+  --color-emerald-400: #5f7f56;
+  --color-emerald-500: #4f7047;
+  --color-emerald-600: #3f5c39;
+  --color-amber-400: #b45309;
+  --color-amber-500: #a16207;
+  --color-amber-600: #854d0e;
+  --color-fuchsia-300: #b07a5a;
+  --color-fuchsia-400: #a06a4e;
+  --color-fuchsia-500: #8f5c42;
+  --color-fuchsia-600: #7c4d36;
+}
+
+.dark {
+  color-scheme: dark;
+
+  --app-bg: #262625;
+  --app-surface: #2f2f2d;
+  --app-surface-strong: #383835;
+  --app-surface-translucent: rgba(47, 47, 45, 0.62);
+  --app-border: #45443f;
+  --app-topbar: rgba(31, 30, 29, 0.86);
+  --app-text: #f1ede4;
+  --app-muted: #a8a29a;
+  --app-muted-dim: #7c776f;
+  --app-accent: #d97757;
+  --app-accent-hover: #e68f70;
+  --app-on-accent: #241812;
+  --app-user-bubble: #3b3935;
+  --app-user-bubble-border: #4a4842;
+  --app-accent-soft-07: rgba(217, 119, 87, 0.07);
+  --app-accent-soft-10: rgba(217, 119, 87, 0.1);
+  --app-accent-soft-12: rgba(217, 119, 87, 0.12);
+  --app-accent-soft-15: rgba(217, 119, 87, 0.15);
+  --app-accent-soft-25: rgba(217, 119, 87, 0.25);
+  --app-accent-40: rgba(217, 119, 87, 0.42);
+  --app-warn-bg: rgba(224, 179, 106, 0.12);
+  --app-warn-text: #e0b36a;
+  --app-code-bg: #1c1b19;
+  --app-code-text: #f1ede4;
+  --app-code-border: #3a3835;
+
+  --color-zinc-50: #f4f1e9;
+  --color-zinc-100: #e9e5db;
+  --color-zinc-200: #d3cec3;
+  --color-zinc-300: #b5afa4;
+  --color-zinc-400: #948f85;
+  --color-zinc-500: #7a756c;
+  --color-zinc-600: #5d5951;
+  --color-zinc-700: #45423c;
+  --color-zinc-800: #353330;
+  --color-zinc-900: #2b2a27;
+  --color-zinc-950: #1f1e1c;
+
+  --color-slate-100: #f1ede4;
+  --color-slate-500: #a8a29a;
+  --color-slate-700: #45423c;
+  --color-slate-800: #353330;
+  --color-slate-900: #2b2a27;
+  --color-slate-950: #1f1e1c;
+
+  --color-cyan-400: #e08b6d;
+  --color-cyan-500: #d97757;
+  --color-sky-400: #e08b6d;
+  --color-sky-500: #d97757;
+  --color-sky-600: #c96442;
+  --color-rose-400: #e08b6d;
+  --color-rose-500: #d97757;
+  --color-rose-600: #c96442;
+  --color-emerald-400: #9cb98c;
+  --color-emerald-500: #86a778;
+  --color-emerald-600: #6f9163;
+  --color-amber-400: #e0b36a;
+  --color-amber-500: #d6a055;
+  --color-amber-600: #c08a42;
+  --color-fuchsia-300: #d8a184;
+  --color-fuchsia-400: #c98e70;
+  --color-fuchsia-500: #b87b5d;
+  --color-fuchsia-600: #a26a4e;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  body {
+    background: var(--app-bg);
+    color: var(--app-text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: var(--app-accent-soft-25);
+    color: var(--app-text);
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: color-mix(in oklab, var(--app-muted) 32%, transparent);
+    border-radius: 9999px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in oklab, var(--app-muted) 55%, transparent);
+    background-clip: padding-box;
+  }
+
+  input[type="range"] {
+    accent-color: var(--app-accent);
+  }
+
+  input,
+  textarea,
+  select {
+    font-family: inherit;
+  }
+}
+
+/* Serif display type, echoing Claude's wordmark + headings */
+.font-display {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+/* ── Markdown body ─── */
+.markdown-body {
+  font-family: var(--font-serif);
+  font-size: 1.02rem;
+  line-height: 1.75;
+  color: var(--app-text);
+}
+
+.markdown-body p {
+  margin: 0.7em 0;
+}
+
+.markdown-body h1,
+.markdown-body h2,
+.markdown-body h3,
+.markdown-body h4,
+.markdown-body h5,
+.markdown-body h6 {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin: 1.1em 0 0.5em;
+}
+
+.markdown-body pre {
+  margin: 0.75rem 0;
+  border-radius: 0.85rem;
+  overflow-x: auto;
+  background: var(--app-code-bg);
+  color: var(--app-code-text);
+}
+
+.markdown-body code {
+  font-family: var(--font-mono);
+}
+
+.markdown-body code:not(pre code) {
+  padding: 0.15rem 0.4rem;
+  border-radius: 0.375rem;
+  font-size: 0.85em;
+  background: var(--app-accent-soft-10);
+  color: var(--app-accent-hover);
+}
+
+.markdown-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.85rem 0;
+  font-size: 0.92em;
+  font-family: var(--font-sans);
+}
+
+.markdown-body th,
+.markdown-body td {
+  border: 1px solid var(--app-border);
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+}
+
+.markdown-body th {
+  background: var(--app-accent-soft-07);
+  font-weight: 600;
+  color: var(--app-text);
+}
+
+.markdown-body blockquote {
+  border-left: 3px solid var(--app-border);
+  padding-left: 1rem;
+  color: var(--app-muted);
+  margin: 0.85rem 0;
+}
+
+/* Syntax highlighting on the warm code surface */
+.hljs {
+  color: var(--app-code-text);
+  background: transparent;
+}
+
+.hljs-comment,
+.hljs-quote {
+  color: #8f8a7f;
+  font-style: italic;
+}
+
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-literal,
+.hljs-section,
+.hljs-doctag,
+.hljs-name {
+  color: #e08b6d;
+}
+
+.hljs-string,
+.hljs-title,
+.hljs-attribute,
+.hljs-symbol,
+.hljs-bullet,
+.hljs-addition {
+  color: #b9c98a;
+}
+
+.hljs-number,
+.hljs-meta,
+.hljs-built_in,
+.hljs-builtin-name,
+.hljs-type,
+.hljs-params {
+  color: #e6c07b;
+}
+
+.hljs-variable,
+.hljs-template-variable,
+.hljs-selector-class,
+.hljs-selector-id,
+.hljs-regexp,
+.hljs-deletion {
+  color: #d98c8c;
+}
+
+.hljs-function .hljs-title,
+.hljs-title.function_ {
+  color: #9ec1d6;
+}
+
+.hljs-attr,
+.hljs-property {
+  color: #c7b299;
+}
+
+.hljs-tag {
+  color: #b0a9a0;
+}
+
+.hljs-emphasis {
+  font-style: italic;
+}
+
+.hljs-strong {
+  font-weight: 600;
+}

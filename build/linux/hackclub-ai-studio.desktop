@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Hack Club AI Studio
+GenericName=AI Chat Client
+Comment=Desktop AI client for Hack Club AI
+Exec=hackclub-ai-studio %U
+Icon=hackclub-ai-studio
+Terminal=false
+Categories=Utility;Development;
+Keywords=ai;chat;hackclub;llm;
+StartupWMClass=Hack Club AI Studio

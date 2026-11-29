@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hack Club AI Studio — Desktop AI Client for Windows</title>
+  <meta name="description" content="A sleek native-feeling Windows desktop client for Hack Club AI. Streaming chat, 500+ models, image generation, vision, PDF, web search and OCR." />
+  <style>
+    :root {
+      --bg: #f5f2ea;
+      --bg-soft: #efece2;
+      --card: #fbfaf6;
+      --card-hover: #ffffff;
+      --border: #e4dfd3;
+      --text: #1f1e1d;
+      --muted: #6f6a5f;
+      --brand: #c96442;
+      --brand-2: #d97757;
+      --accent: #b4523a;
+      --serif: "Tiempos Text", "Iowan Old Style", Georgia, "Times New Roman", serif;
+      --radius: 16px;
+      --wrap: 1120px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+    .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 24px; }
+
+    .glow {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background:
+        radial-gradient(600px 400px at 15% 0%, rgba(201, 100, 66, 0.12), transparent 70%),
+        radial-gradient(700px 500px at 85% 10%, rgba(217, 119, 87, 0.1), transparent 70%);
+      pointer-events: none;
+    }
+
+    /* Nav */
+    nav {
+      position: sticky; top: 0; z-index: 50;
+      backdrop-filter: blur(14px);
+      background: rgba(245, 242, 234, 0.82);
+      border-bottom: 1px solid rgba(228, 223, 211, 0.9);
+    }
+    .nav-inner { display: flex; align-items: center; justify-content: space-between; height: 68px; }
+    .logo { display: flex; align-items: center; gap: 10px; font-family: var(--serif); font-weight: 600; letter-spacing: -0.01em; font-size: 1.12rem; }
+    .logo-mark {
+      width: 30px; height: 30px; border-radius: 9px;
+      background: linear-gradient(135deg, var(--brand), var(--brand-2));
+      display: grid; place-items: center; color: #fff; font-size: 15px; font-weight: 800;
+    }
+    .nav-links { display: flex; align-items: center; gap: 26px; }
+    .nav-links a { color: var(--muted); font-size: 0.94rem; font-weight: 500; transition: color 0.2s; }
+    .nav-links a:hover { color: var(--text); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      font-weight: 700; border-radius: 12px; cursor: pointer; border: none;
+      font-family: inherit; transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s;
+      white-space: nowrap;
+    }
+    .btn:active { transform: translateY(1px) scale(0.99); }
+    .btn-sm { padding: 9px 18px; font-size: 0.9rem; }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--brand), var(--brand-2));
+      color: #fff;
+      box-shadow: 0 8px 24px rgba(201, 100, 66, 0.26);
+    }
+    .btn-primary:hover { box-shadow: 0 10px 32px rgba(201, 100, 66, 0.38); transform: translateY(-1px); }
+    .btn-ghost { background: var(--bg-soft); color: var(--text); border: 1px solid var(--border); }
+    .btn-ghost:hover { background: var(--card-hover); }
+
+    /* Hero */
+    header.hero { padding: 96px 0 72px; text-align: center; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      border: 1px solid var(--border); background: rgba(251, 250, 246, 0.75);
+      padding: 6px 14px; border-radius: 999px; font-size: 0.82rem; color: var(--muted);
+      margin-bottom: 26px;
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #2ecc71; box-shadow: 0 0 0 3px rgba(46, 204, 113, 0.18); }
+    h1 {
+      font-family: var(--serif);
+      font-size: clamp(2.4rem, 6vw, 4.2rem);
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      font-weight: 600;
+      margin-bottom: 22px;
+    }
+    h1 .grad {
+      background: linear-gradient(120deg, var(--brand) 10%, var(--brand-2) 55%, var(--accent) 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .subtitle {
+      max-width: 640px; margin: 0 auto 38px;
+      color: var(--muted); font-size: clamp(1rem, 2.2vw, 1.18rem);
+    }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; align-items: center; }
+    .btn-lg { padding: 16px 32px; font-size: 1.05rem; border-radius: 14px; }
+    .meta { margin-top: 18px; color: var(--muted); font-size: 0.85rem; display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; align-items: center; }
+    .meta svg { width: 15px; height: 15px; vertical-align: -2px; margin-right: 5px; }
+
+    /* Window mock */
+    .mock {
+      margin: 64px auto 0; max-width: 940px;
+      border: 1px solid var(--border); border-radius: 18px; overflow: hidden;
+      background: linear-gradient(180deg, #fbfaf6, #f3f0e7);
+      box-shadow: 0 34px 90px rgba(60, 48, 38, 0.16);
+    }
+    .mock-bar { display: flex; align-items: center; gap: 8px; padding: 12px 16px; background: #efece3; border-bottom: 1px solid var(--border); }
+    .mock-dot { width: 11px; height: 11px; border-radius: 50%; }
+    .mock-title { margin-left: auto; margin-right: auto; color: var(--muted); font-size: 0.78rem; }
+    .mock-body { display: grid; grid-template-columns: 210px 1fr; min-height: 340px; }
+    .mock-side { border-right: 1px solid var(--border); padding: 16px 12px; background: #f2efe6; }
+    .mock-side-item { height: 30px; border-radius: 8px; background: #e7e2d6; margin-bottom: 9px; }
+    .mock-side-item.active { background: linear-gradient(90deg, rgba(201,100,66,0.22), rgba(201,100,66,0.04)); border: 1px solid rgba(201,100,66,0.32); }
+    .mock-chat { padding: 22px; display: flex; flex-direction: column; gap: 14px; }
+    .bubble { border-radius: 12px; padding: 12px 16px; font-size: 0.85rem; max-width: 78%; }
+    .bubble.user { align-self: flex-end; background: #e7dfd0; color: #3d2f27; border: 1px solid #ddd4c3; }
+    .bubble.bot { align-self: flex-start; background: #f7f4ec; border: 1px solid var(--border); color: var(--muted); }
+    .bubble.bot code { color: var(--accent); font-family: Consolas, monospace; font-size: 0.82rem; }
+    .mock-input { margin-top: auto; height: 44px; border-radius: 12px; border: 1px solid var(--border); background: #efece3; }
+
+    /* Sections */
+    section { padding: 88px 0; }
+    .section-head { text-align: center; max-width: 640px; margin: 0 auto 54px; }
+    .eyebrow { color: var(--brand-2); font-weight: 700; font-size: 0.82rem; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 12px; }
+    h2 { font-family: var(--serif); font-size: clamp(1.8rem, 4vw, 2.6rem); letter-spacing: -0.015em; font-weight: 600; margin-bottom: 14px; }
+    .section-head p { color: var(--muted); font-size: 1.04rem; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 18px; }
+    .feature {
+      background: linear-gradient(180deg, var(--card), #f6f3eb);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px;
+      transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+    .feature:hover { transform: translateY(-4px); background: var(--card-hover); border-color: #d8d1c1; }
+    .ficon {
+      width: 44px; height: 44px; border-radius: 12px;
+      display: grid; place-items: center; margin-bottom: 18px;
+      background: rgba(201, 100, 66, 0.1); color: var(--accent);
+      border: 1px solid rgba(201, 100, 66, 0.2);
+    }
+    .ficon svg { width: 21px; height: 21px; }
+    .feature h3 { font-size: 1.06rem; margin-bottom: 8px; letter-spacing: -0.01em; }
+    .feature p { color: var(--muted); font-size: 0.92rem; }
+
+    /* Steps */
+    .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+    .step { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 26px; position: relative; }
+    .step-num {
+      width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center;
+      background: linear-gradient(135deg, var(--brand), var(--brand-2)); color: #fff; font-weight: 800; margin-bottom: 16px;
+    }
+    .step h3 { font-size: 1rem; margin-bottom: 6px; }
+    .step p { color: var(--muted); font-size: 0.9rem; }
+
+    /* Download band */
+    .download-band {
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 56px 32px;
+      text-align: center;
+      background:
+        radial-gradient(500px 260px at 50% 0%, rgba(201, 100, 66, 0.14), transparent 70%),
+        linear-gradient(180deg, #fbfaf6, #f2efe6);
+    }
+    .download-band h2 { margin-bottom: 12px; }
+    .download-band p { color: var(--muted); max-width: 520px; margin: 0 auto 30px; }
+    .file-chip {
+      display: inline-flex; align-items: center; gap: 10px;
+      margin-top: 22px; padding: 8px 16px; border-radius: 999px;
+      border: 1px solid var(--border); background: #f3f0e7; color: var(--muted); font-size: 0.82rem;
+      font-family: Consolas, monospace;
+    }
+
+    /* FAQ-ish note */
+    .note { max-width: 760px; margin: 44px auto 0; color: var(--muted); font-size: 0.86rem; text-align: center; }
+
+    footer { border-top: 1px solid var(--border); padding: 34px 0; color: var(--muted); font-size: 0.86rem; }
+    .foot-inner { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+    footer a { color: var(--accent); }
+
+    @media (max-width: 720px) {
+      .nav-links a:not(.btn) { display: none; }
+      .mock-body { grid-template-columns: 1fr; }
+      .mock-side { display: none; }
+      header.hero { padding: 64px 0 48px; }
+      section { padding: 64px 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="glow" aria-hidden="true"></div>
+
+  <nav>
+    <div class="wrap nav-inner">
+      <a class="logo" href="#top">
+        <span class="logo-mark">H</span>
+        Hack Club AI Studio
+      </a>
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#how">How it works</a>
+        <a class="btn btn-primary btn-sm" href="#download">Download</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero wrap" id="top">
+    <div class="pill"><span class="dot"></span> Windows · Linux · macOS · v1.0.0 · Free</div>
+    <h1>The <span class="grad">Hack Club AI</span><br />desktop client for your PC</h1>
+    <p class="subtitle">
+      A sleek, native-feeling app for ai.hackclub.com. Stream chat, pick from 500+ models,
+      generate images, attach PDFs &amp; photos, and search the web — all in one place.
+    </p>
+    <div class="cta-row">
+      <button class="btn btn-primary btn-lg js-download" type="button" data-file="download/Hack-Club-AI-Studio-1.0.0.exe" data-name="Hack-Club-AI-Studio-1.0.0.exe">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5.5A2.5 2.5 0 0 1 5.5 3h4l2 2h7A2.5 2.5 0 0 1 21 7.5v9A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5z"/><path d="M9 12l-2.5-2.5M9 12l2.5-2.5"/><path d="M9 12h8"/></svg>
+        Download for Windows
+      </button>
+      <button class="btn btn-ghost btn-lg js-download" type="button" data-file="download/Hack-Club-AI-Studio-1.0.0-linux-x64.tar.xz" data-name="Hack-Club-AI-Studio-1.0.0-linux-x64.tar.xz">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c-1.8 2.2-3 4.7-3 7a3 3 0 0 0 6 0c0-2.3-1.2-4.8-3-7z"/><path d="M5 18c1.6-2 3.2-2 4.4-.6M19 18c-1.6-2-3.2-2-4.4-.6"/><path d="M12 13v8"/></svg>
+        Download for Linux
+      </button>
+      <a class="btn btn-ghost btn-lg" href="download/Hack-Club-AI-Studio-1.0.0-arm64.dmg" download="Hack-Club-AI-Studio-1.0.0-arm64.dmg">
+        Download for macOS (Apple Silicon)
+      </a>
+      <a class="btn btn-ghost btn-lg" href="download/Hack-Club-AI-Studio-1.0.0-x64.dmg" download="Hack-Club-AI-Studio-1.0.0-x64.dmg">
+        Download for macOS (Intel)
+      </a>
+    </div>
+    <div class="meta">
+      <span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Portable — no install needed
+      </span>
+      <span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 10h20"/></svg>
+        Windows 87.7 MB · Linux 73.7 MB · x64
+      </span>
+    </div>
+
+    <div class="mock" aria-hidden="true">
+      <div class="mock-bar">
+        <span class="mock-dot" style="background:#ff5f57"></span>
+        <span class="mock-dot" style="background:#febc2e"></span>
+        <span class="mock-dot" style="background:#28c840"></span>
+        <span class="mock-title">Hack Club AI Studio</span>
+      </div>
+      <div class="mock-body">
+        <div class="mock-side">
+          <div class="mock-side-item active"></div>
+          <div class="mock-side-item"></div>
+          <div class="mock-side-item"></div>
+          <div class="mock-side-item"></div>
+          <div class="mock-side-item"></div>
+          <div class="mock-side-item"></div>
+        </div>
+        <div class="mock-chat">
+          <div class="bubble user">Explain async/await in JavaScript</div>
+          <div class="bubble bot">Sure! Async functions let you write promise-based code as if it were synchronous. Here's a quick example:<br /><code>const data = await fetch(url);</code></div>
+          <div class="mock-input"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section id="features">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">Everything included</div>
+        <h2>Built for real AI work</h2>
+        <p>All the power of Hack Club AI, wrapped in a fast, focused desktop experience.</p>
+      </div>
+      <div class="grid">
+        <div class="feature">
+          <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg></div>
+          <h3>API Key Setup</h3>
+          <p>Paste your <code>sk-hc-v1-...</code> key once. Keys, chats and settings stay stored locally on your PC.</p>
+        </div>
+        <div class="feature">
+          <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div>
+          <h3>500+ Live Models</h3>
+          <p>Search and filter models by Vision, Image Gen, PDF or Reasoning — and pin your favorites for quick access.</p>
+        </div>
+        <div class="feature">
+          <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg></div>
+          <h3>Streaming Chat &amp; Markdown</h3>
+          <p>Real-time streaming replies with syntax-highlighted code, KaTeX math, thinking traces, edit &amp; resend, and regenerate.</p>
+        </div>
+        <div class="feature">
+          <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></div>
+          <h3>Image Generation</h3>
+          <p>Pick any image model, choose an aspect ratio from 1:1 to 16:9, and save generated images straight to disk.</p>
+        </div>
+        <div class="feature">
+          <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="15" x2="15" y2="15"/><line x1="9" y1="11" x2="15" y2="11"/></svg></div>
+          <h3>Vision &amp; PDF Attachments</h3>
+          <p>Drag &amp; drop, paste with Ctrl+V, or attach images and PDFs using pdf-text, Mistral OCR or native engines.</p>
+        </div>
+        <div class="feature">
+          <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
+          <h3>Live Web Search</h3>
+          <p>Ground answers in real-time Exa search results with clickable cited sources — using your same Hack Club key.</p>
+        </div>
+        <div class="feature">
+          <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg></div>
+          <h3>Mistral OCR Studio</h3>
+          <p>Extract structured Markdown and tables from scanned images or PDFs, then copy or insert into chat.</p>
+        </div>
+        <div class="feature">
+          <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div>
+          <h3>Full Control &amp; Stats</h3>
+          <p>Per-chat system prompts with presets, temperature, top-p, max tokens, reasoning effort, dark/light mode and live usage stats.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">Getting started</div>
+        <h2>Up and running in under a minute</h2>
+        <p>No installers, no setup wizards. Download, open, and sign in with your key.</p>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <h3>Pick your platform</h3>
+          <p>Choose the download for your computer. On macOS, choose Apple Silicon for M-series Macs or Intel for older Macs.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <h3>Run it</h3>
+          <p>Windows: double-click the <code>.exe</code>. Linux: <code>tar -xJf</code> the archive, then run <code>./AppRun</code>.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <h3>Add your key</h3>
+          <p>Paste your Hack Club AI key from the dashboard and start chatting right away.</p>
+        </div>
+      </div>
+      <p class="note">
+        On Windows, SmartScreen may warn on first launch because the app is not code-signed —
+        click <strong>More info → Run anyway</strong>. On Linux, run <code>./install.sh</code> to
+        add the app to your application menu.
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="download-band" id="download">
+        <div class="eyebrow">Ready when you are</div>
+        <h2>Download Hack Club AI Studio</h2>
+        <p>Free, portable, and built for Windows 10 &amp; 11 and 64-bit Linux. Your data stays on your machine.</p>
+        <div class="cta-row">
+          <button class="btn btn-primary btn-lg js-download" type="button" data-file="download/Hack-Club-AI-Studio-1.0.0.exe" data-name="Hack-Club-AI-Studio-1.0.0.exe">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5.5A2.5 2.5 0 0 1 5.5 3h4l2 2h7A2.5 2.5 0 0 1 21 7.5v9A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5z"/><path d="M9 12l-2.5-2.5M9 12l2.5-2.5"/><path d="M9 12h8"/></svg>
+            Windows (.exe)
+          </button>
+          <button class="btn btn-ghost btn-lg js-download" type="button" data-file="download/Hack-Club-AI-Studio-1.0.0-linux-x64.tar.xz" data-name="Hack-Club-AI-Studio-1.0.0-linux-x64.tar.xz">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c-1.8 2.2-3 4.7-3 7a3 3 0 0 0 6 0c0-2.3-1.2-4.8-3-7z"/><path d="M5 18c1.6-2 3.2-2 4.4-.6M19 18c-1.6-2-3.2-2-4.4-.6"/><path d="M12 13v8"/></svg>
+            Linux (.tar.xz)
+          </button>
+          <a class="btn btn-ghost btn-lg" href="download/Hack-Club-AI-Studio-1.0.0-arm64.dmg" download="Hack-Club-AI-Studio-1.0.0-arm64.dmg">
+            macOS Apple Silicon (.dmg)
+          </a>
+          <a class="btn btn-ghost btn-lg" href="download/Hack-Club-AI-Studio-1.0.0-x64.dmg" download="Hack-Club-AI-Studio-1.0.0-x64.dmg">
+            macOS Intel (.dmg)
+          </a>
+        </div>
+        <div class="file-chip">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          Windows 10/11 x64 · 87.7 MB &nbsp;|&nbsp; Linux x64 · 73.7 MB &nbsp;|&nbsp; macOS Intel + Apple Silicon
+        </div>
+        <p class="note">
+          macOS installers are unsigned. If Gatekeeper blocks the app, right-click it and choose <strong>Open</strong>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap foot-inner">
+      <span>Hack Club AI Studio — unofficial desktop client for <a href="https://ai.hackclub.com" target="_blank" rel="noopener">Hack Club AI</a>.</span>
+      <span>Made for Windows · v1.0.0</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var DEFAULT_FILE = "download/Hack-Club-AI-Studio-1.0.0.exe";
+      function triggerDownload(file, name) {
+        var a = document.createElement("a");
+        a.href = file || DEFAULT_FILE;
+        a.download = name || "Hack-Club-AI-Studio-1.0.0.exe";
+        a.rel = "noopener";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      }
+      document.querySelectorAll(".js-download").forEach(function (el) {
+        el.addEventListener("click", function (e) {
+          e.preventDefault();
+          triggerDownload(el.getAttribute("data-file"), el.getAttribute("data-name"));
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
