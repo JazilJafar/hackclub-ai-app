@@ -63,3 +63,10 @@ the workflow manually from the Actions tab, then download the artifacts. The
 `macos-downloads` artifact contains the Intel and Apple Silicon `.dmg` files. Put
 those files in `website/download/` when publishing the static website; the macOS
 download buttons link directly to those files.
+
+## Publish the website on GitHub Pages
+
+In the repository settings, set **Pages → Build and deployment → Source** to
+**GitHub Actions**. The `Deploy website` workflow publishes the `website/`
+directory on pushes to `master`. Include the generated macOS `.dmg` files in
+`website/download/` before publishing for the macOS buttons to work.
