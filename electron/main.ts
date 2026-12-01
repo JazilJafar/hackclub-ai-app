@@ -33,11 +33,11 @@ async function createWindow() {
     return { action: 'deny' };
   });
 
-  const devUrl = process.env.VITE_DEV_SERVER_URL || 'http://localhost:5173';
+  const devUrl = process.env.VITE_DEV_SERVER_URL || 'http://localhost:5173/app.html';
   if (!app.isPackaged) {
     await mainWindow.loadURL(devUrl);
   } else {
-    await mainWindow.loadFile(path.join(__dirname, '..', 'dist', 'index.html'));
+    await mainWindow.loadFile(path.join(__dirname, '..', 'dist', 'app.html'));
   }
 
   mainWindow.on('closed', () => {

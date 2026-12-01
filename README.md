@@ -60,13 +60,12 @@ and Apple Silicon (`arm64`) in `release/`.
 The included workflow `.github/workflows/build.yml` builds Windows, Linux and macOS
 artifacts on native runners. Push a tag (`git tag v1.0.0 && git push --tags`) or run
 the workflow manually from the Actions tab, then download the artifacts. The
-`macos-downloads` artifact contains the Intel and Apple Silicon `.dmg` files. Put
-those files in `website/download/` when publishing the static website; the macOS
-download buttons link directly to those files.
+`macos-downloads` artifact contains the Intel and Apple Silicon `.dmg` files. Tag
+builds also upload those DMGs to the GitHub release using stable asset names; the
+website's macOS buttons download the matching file from the latest release.
 
 ## Publish the website on GitHub Pages
 
 In the repository settings, set **Pages → Build and deployment → Source** to
-**GitHub Actions**. The `Deploy website` workflow publishes the `website/`
-directory on pushes to `master`. Include the generated macOS `.dmg` files in
-`website/download/` before publishing for the macOS buttons to work.
+**GitHub Actions**. The `Deploy website` workflow stages the root `index.html`
+and `download/` files into the Pages artifact on pushes to `master`.
