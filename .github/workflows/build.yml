@@ -97,7 +97,9 @@ jobs:
               echo "Missing macOS DMG for $arch" >&2
               exit 1
             fi
+            asset="release/Hack-Club-AI-Studio-${arch}.dmg"
+            cp "$file" "$asset"
             gh release upload "$RELEASE_TAG" \
-              "$file#Hack-Club-AI-Studio-${arch}.dmg" \
+              "$asset" \
               --clobber
           done
