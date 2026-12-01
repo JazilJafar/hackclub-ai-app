@@ -61,8 +61,9 @@ The included workflow `.github/workflows/build.yml` builds Windows, Linux and ma
 artifacts on native runners. Push a tag (`git tag v1.0.0 && git push --tags`) or run
 the workflow manually from the Actions tab, then download the artifacts. The
 `macos-downloads` artifact contains the Intel and Apple Silicon `.dmg` files. Tag
-builds also upload those DMGs to the GitHub release using stable asset names; the
-website's macOS buttons download the matching file from the latest release.
+builds and manual runs from `master` also upload those DMGs to a GitHub release
+using stable asset names; the website's macOS buttons download the matching file
+from the latest release.
 
 ## Publish the website on GitHub Pages
 
