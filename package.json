@@ -11,13 +11,13 @@
     "dev": "concurrently -k \"npm run dev:vite\" \"npm run dev:electron\"",
     "build": "tsc && tsc -p tsconfig.node.json && vite build",
     "preview": "vite preview",
-    "build:win": "npm run build && electron-builder --win",
-    "build:win:dir": "npm run build && electron-builder --win --dir",
-    "build:linux": "npm run build && electron-builder --linux --dir && node scripts/package-linux.mjs",
-    "build:linux:dir": "npm run build && electron-builder --linux --dir",
-    "build:linux:appimage": "npm run build && electron-builder --linux AppImage",
-    "build:mac": "npm run build && electron-builder --mac",
-    "build:mac:dir": "npm run build && electron-builder --mac --dir"
+    "build:win": "npm run build && electron-builder --win --publish never",
+    "build:win:dir": "npm run build && electron-builder --win --dir --publish never",
+    "build:linux": "npm run build && electron-builder --linux --dir --publish never && node scripts/package-linux.mjs",
+    "build:linux:dir": "npm run build && electron-builder --linux --dir --publish never",
+    "build:linux:appimage": "npm run build && electron-builder --linux AppImage --publish never",
+    "build:mac": "npm run build && electron-builder --mac --publish never",
+    "build:mac:dir": "npm run build && electron-builder --mac --dir --publish never"
   },
   "build": {
     "appId": "com.hackclub.ai.studio",
